@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Galentine?</title>
+  <style>
+    :root{
+      --pink:#ff3f88;
+      --pink2:#ff7fb3;
+      --bg1:#ffe0ef;
+      --bg2:#fff6fb;
+      --card: rgba(255,255,255,.84);
+      --shadow: 0 14px 34px rgba(0,0,0,.12);
+      --ink:#2a1c22;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--ink);
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, var(--bg2), transparent),
+        radial-gradient(900px 600px at 80% 20%, #ffd6e6, transparent),
+        linear-gradient(135deg,var(--bg1),#fff8fd);
+    }
+
+    /* Dynamic gradient-ish heart background */
+    .bghearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      opacity:.6;
+      z-index:0;
+    }
+    .bgh{
+      position:absolute;
+      top:-40px;
+      animation: driftDown linear forwards;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,.08));
+      user-select:none;
+    }
+    @keyframes driftDown{
+      to{ transform: translateY(110vh) translateX(var(--dx)) rotate(var(--rot)); opacity:0; }
+    }
+
+    .wrap{width:min(440px,92vw); position:relative; z-index:2}
+    .card{
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.6);
+      border-radius:26px;
+      box-shadow: var(--shadow);
+      padding:24px 18px 22px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    h1{margin:6px 0 10px; font-size:26px; letter-spacing:.2px}
+    .name{color:var(--pink); font-weight:900}
+
+    p{margin:0 0 14px; line-height:1.35; opacity:.92}
+    .ps{margin-top:-4px; margin-bottom:16px; font-size:13px; opacity:.82}
+
+    .btns{display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+    button{
+      border:0; cursor:pointer;
+      border-radius:999px;
+      padding:12px 18px;
+      font-size:16px;
+      box-shadow:0 12px 20px rgba(0,0,0,.10);
+      transition:transform .08s ease, opacity .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:active{transform:translateY(1px) scale(.99)}
+    #yes{background:linear-gradient(135deg,var(--pink),var(--pink2)); color:white}
+    #no{background:#fff; color:#3a2a30}
+
+    .small{font-size:12px; opacity:.7; margin-top:12px}
+
+    /* Confetti hearts on YES */
+    .hearts{position:fixed; inset:0; pointer-events:none; z-index:3}
+    .heart{
+      position:absolute; bottom:-30px;
+      animation:floatUp 2.4s ease-out forwards;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,.10));
+    }
+    @keyframes floatUp{
+      to{transform:translateY(-110vh) rotate(10deg) scale(1.5); opacity:0}
+    }
+
+    /* Cute corner hearts */
+    .corner{
+      position:absolute;
+      inset:auto auto 0 0;
+      font-size:40px;
+      opacity:.22;
+      transform:rotate(-10deg);
+    }
+    .corner.r{
+      inset:0 0 auto auto;
+      transform:rotate(12deg);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bghearts" id="bghearts"></div>
+  <div class="hearts" id="hearts"></div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="corner">💗</div>
+      <div class="corner r">💞</div>
+
+      <h1>Hey <span class="name" id="name">girl</span> ✨</h1>
+
+      <p id="text">
+        I have a question: would you do me the honor of being my <b>Galentine</b>? 💘
+      </p>
+
+      <div class="ps">PS : We are not exclusive 🫣😏</div>
+
+      <div class="btns">
+        <button id="yes">YES 💖</button>
+        <button id="no">No 😭</button>
+      </div>
+
+      <div class="small">the “No” button gets shy… but it stays 😇</div>
+    </div>
+  </div>
+
+  <script>
+    const bg = document.getElementById("bghearts");
+    const hearts = document.getElementById("hearts");
+    const yes = document.getElementById("yes");
+    const no = document.getElementById("no");
+    const card = document.getElementById("card");
+    const nameEl = document.getElementById("name");
+
+    // ✅ Unique links: read name from URL like ?name=Elsa
+    const allowed = ["Elsa","Raja","Senabou","Jessica","Fatou","Elise","Anna-Maria"];
+    const params = new URLSearchParams(window.location.search);
+    const person = (params.get("name") || "").trim();
+
+    if (allowed.includes(person)) {
+      nameEl.textContent = person;
+    } else {
+      nameEl.textContent = "girl";
+    }
+
+    // 💗 Dynamic background hearts
+    const bgEmojis = ["💗","💖","💕","💞","💘","💝"];
+    function spawnBgHeart(){
+      const h = document.createElement("div");
+      h.className = "bgh";
+      h.textContent = bgEmojis[Math.floor(Math.random()*bgEmojis.length)];
+
+      const left = Math.random()*100;
+      const size = 14 + Math.random()*26;
+      const duration = 7 + Math.random()*7; // 7–14s
+      const dx = (Math.random()*140 - 70) + "px";
+      const rot = (Math.random()*70 - 35) + "deg";
+
+      h.style.left = left + "vw";
+      h.style.fontSize = size + "px";
+      h.style.opacity = (0.22 + Math.random()*0.38).toFixed(2);
+      h.style.animationDuration = duration + "s";
+      h.style.setProperty("--dx", dx);
+      h.style.setProperty("--rot", rot);
+
+      bg.appendChild(h);
+      setTimeout(()=>h.remove(), (duration + 0.5) * 1000);
+    }
+
+    // start a few immediately + then keep spawning (lightweight)
+    for(let i=0;i<18;i++) setTimeout(spawnBgHeart, i*220);
+    setInterval(spawnBgHeart, 420);
+
+    // 💖 Confetti hearts on YES
+    function spawnHearts(n=30){
+      const emojis = ["💖","💘","💝","💕","💗","💞"];
+      for(let i=0;i<n;i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        h.style.left = (Math.random()*100) + "vw";
+        h.style.fontSize = (18 + Math.random()*18) + "px";
+        h.style.animationDelay = (Math.random()*0.35) + "s";
+        hearts.appendChild(h);
+        setTimeout(()=>h.remove(), 2700);
+      }
+    }
+
+    // 😭 "No" button: moves away + fades slowly (never vanishes instantly)
+    let noMoves = 0;
+    function moveNo(e){
+      if (e) e.preventDefault?.();
+
+      noMoves++;
+      const pad = 22;
+      const btnW = 140;
+      const btnH = 60;
+
+      const x = Math.random() * (window.innerWidth - btnW - pad*2) + pad;
+      const y = Math.random() * (window.innerHeight - btnH - pad*2) + pad;
+
+      no.style.position = "fixed";
+      no.style.left = x + "px";
+      no.style.top = y + "px";
+
+      const newOpacity = Math.max(0.35, 1 - noMoves*0.12);
+      no.style.opacity = String(newOpacity);
+    }
+
+    // desktop + mobile friendly
+    no.addEventListener("mouseenter", moveNo);
+    no.addEventListener("pointerenter", moveNo);
+    no.addEventListener("click", moveNo);
+    no.addEventListener("touchstart", move_trigger, {passive:false});
+    function move_trigger(e){ moveNo(e); }
+
+    // ✅ YES handler
+    yes.addEventListener("click", () => {
+      spawnHearts(36);
+      const chosen = nameEl.textContent;
+
+      card.innerHTML = `
+        <div style="font-size:46px; margin:6px 0 6px">🎀</div>
+        <h1>YAAAY <span style="color:#ff3f88">${chosen}</span> 😭💖</h1>
+        <p style="opacity:.92; margin:0 0 10px; line-height:1.35">
+          Officially my Galentine. Send me <b>“💘”</b> right now.
+        </p>
+        <div style="font-size:13px; opacity:.82; margin:0 0 16px">PS : We are not exclusive 🫣😏</div>
+        <div class="btns">
+          <button id="copy" style="background:#111;color:#fff">Copy “💘”</button>
+          <button id="again" style="background:#fff">Replay</button>
+        </div>
+        <div class="small">made with pink energy 💗</div>
+      `;
+
+      document.getElementById("copy").onclick = async () => {
+        try { await navigator.clipboard.writeText("💘"); alert("Copied!"); }
+        catch { alert("Just type: 💘"); }
+      };
+      document.getElementById("again").onclick = () => location.reload();
+    });
+  </script>
+</body>
+</html>
